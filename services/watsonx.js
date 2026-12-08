@@ -4,8 +4,8 @@
  */
 require('dotenv').config();
 const path = require('path');
-// Shared module is 3 levels up: tradingview-economy → Bob Projects → (root) → shared
-const { askAI, classifyAI, summarizeAI, healthCheck } = require(path.join(__dirname, '..', '..', 'shared', 'watsonx'));
+// commons/ is 3 levels up: services/ → tradingview-economy/ → Garage/ → (workspace root)/commons/
+const { askAI, classifyAI, summarizeAI, healthCheck } = require(path.join(__dirname, '..', '..', '..', 'commons', 'watsonx'));
 
 async function analyzeStockData(stockInfo) {
   const prompt = `Provide a brief analysis for ${stockInfo.name || stockInfo.symbol}:\nPrice: ₹${stockInfo.price || 'N/A'}, 52W High: ₹${stockInfo.high52 || 'N/A'}, P/E: ${stockInfo.pe || 'N/A'}, Market Cap: ₹${stockInfo.marketCap || 'N/A'} Cr\n\nGive 2 sentences: valuation + momentum. End with BUY/HOLD/SELL.`;

@@ -4,7 +4,7 @@
  */
 require('dotenv').config();
 const path = require('path');
-const { askAI, classifyAI, summarizeAI, healthCheck } = require(path.join(__dirname, '..', '..', '..', '..', 'shared', 'watsonx'));
+const { askAI, classifyAI, summarizeAI, healthCheck } = require(path.join(__dirname, '..', '..', '..', '..', '..', 'commons', 'watsonx'));
 
 async function analyzeStock(stockData) {
   const { name, symbol, pe, pb, roe, debtEquity, revenueGrowth } = stockData;
