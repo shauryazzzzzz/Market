@@ -50,3 +50,13 @@ Created `risk.md`. **MEDIUM finding:** `/api/kite/quote/:symbol` passed `req.par
 - Remaining action: Kite access token must be regenerated daily before use.
 - Model defaults: `ibm/granite-4-h-small` (WatsonX), `gemini-2.0-flash` (Gemini) — set in `shared/watsonx.js`.
 - Full findings: `risk.md`, `API_KEYS_CONFIG.md`.
+
+## 08-Dec-2026 — MAHAKAL-wide testing sweep: launch-crashing path bug found and fixed
+
+**Prompt**: User asked for a systematic test pass across MAHAKAL-registered apps including Aladdin, following a prior workspace-wide `shared/` -> `commons/` rename and `Garage/` reorganization.
+
+**Found**: `node server.js` crashed immediately with `Cannot find module '...Garage\commons\watsonx'` — `services/watsonx.js` still required `commons/` via a path (`'..', '..', 'commons'`) that resolves one level too shallow (`Garage/commons` instead of the real workspace-root `commons/`) for its post-reorganization location. Same bug, different depth, in `financial-monitor/server/services/watsonx.js` (`'..','..','..','..'` → needed a 5th `..`). This is the same class of bug fixed in OM and DocNotes earlier the same session — a workspace-wide path-depth regression from the `Garage/` move that nothing had caught yet because nobody had relaunched this specific server since.
+
+**Fixed**: both files' `require(path.join(...))` calls, adding the missing `..` level each needed. Commit `b0da2ba`. Verified: server boots cleanly, all 5 page routes (`/`, `/markets`, `/ipo`, `/screener`, `/strategies`) return 200 with zero browser console errors, 50+ API endpoints spot-checked (quotes, AI analyze/summarize/classify, news feed — real live RSS data confirmed, fundamentals screener/compare/top, macro VIX/PCR/FII-DII, stock search/deep-dive, Kite-gated endpoints correctly degrade to a clear `AUTH_ERROR` JSON when no Kite token is configured rather than crashing). Confirmed the no-fake-data policy is actually enforced server-side (`isLive` flag set correctly on every quote-serving route, not just claimed in Memory.md). One non-bug observed: `/api/ai/analyze-stock` occasionally returns empty `text` from Claude when given meaningless placeholder test data (e.g. `name: "Test Co"`) — not reproducible with a real stock name/numbers, not a code defect, just an LLM behaving oddly on nonsense input through an otherwise-working call path.
+
+**Not fixed, out of scope for this pass**: unrelated uncommitted changes already present in the working tree (`Rules.md`, `financial-monitor/Rules.md`, `frontend/src/pages/StockDeepDive.jsx`) were left untouched — not part of this testing session's own changes, deliberately not committed or reverted.
