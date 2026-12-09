@@ -360,6 +360,11 @@ export default function StockDeepDive() {
     }).catch(e => { setError(e.message); setLoading(false) })
   }, [symbol])
 
+  // Hooks must run on every render, so this sits above the early returns below.
+  const nseCodeForRange = data?.company?.nseCode
+  const nsSym = nseCodeForRange ? [nseCodeForRange.includes('.NS') ? nseCodeForRange : nseCodeForRange + '.NS'] : []
+  const { changes: rangeChg, loading: rangeL } = useHistoricalChanges(nsSym, range)
+
   if (loading) return <div className="page"><Loading /></div>
   if (error)   return <div className="page"><ErrorBox msg={error} /></div>
   if (!data)   return null
@@ -377,8 +382,6 @@ export default function StockDeepDive() {
   const chgPct = lp?.changePct ?? null
 
   // Historical range change for this single stock
-  const nsSym = c.nseCode ? [c.nseCode.includes('.NS') ? c.nseCode : c.nseCode + '.NS'] : []
-  const { changes: rangeChg, loading: rangeL } = useHistoricalChanges(nsSym, range)
   const historicalChangePct = nsSym[0] ? rangeChg[nsSym[0]] : null
 
   const scores    = scoreAxes(c)

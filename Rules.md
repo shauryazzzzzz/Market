@@ -1,6 +1,6 @@
 # Rules.md — Aladdin Investing (tradingview-economy)
 > **Project:** `tradingview-economy/` inside `AI side project`
-> **Global infrastructure rules:** See [`../.bob/GLOBAL_RULES.md`](../.bob/GLOBAL_RULES.md) — read that file first.
+> **Global infrastructure rules:** See [`../../.bob/GLOBAL_RULES.md`](../../.bob/GLOBAL_RULES.md) — read that file first.
 > This file contains ONLY rules specific to this project.
 
 ---
@@ -48,6 +48,13 @@ This project has been fully migrated to a **React + Vite** frontend with a Node.
 | `GET /api/macro/fii-dii` | FII/DII flow from NSE |
 | `GET /api/macro/india-vix` | India VIX |
 | `GET /api/macro/pcr` | Nifty put-call ratio |
+
+## Related Claude-Code Skills
+
+- [`observability-and-instrumentation`](../../.claude/skills/observability-and-instrumentation/SKILL.md) — logging/monitoring for news-intelligence and macro data fetchers
+- [`webapp-testing`](../../.claude/skills/webapp-testing/SKILL.md) — E2E testing for the React SPA
+- [`git-workflow-and-versioning`](../../.claude/skills/git-workflow-and-versioning/SKILL.md) — git workflow + semantic versioning conventions
+- [`caching-and-async-patterns`](../../.claude/skills/caching-and-async-patterns/SKILL.md) — cache-TTL/back-pressure patterns for the 5-min news cache and Kite/NSE rate limits
 
 ---
 *Last updated: 2025-08 | Project: tradingview-economy | Owner: Saurabh Solanki (IBM)*
