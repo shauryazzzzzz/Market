@@ -1,5 +1,7 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
+// shared keys: commons/secrets.env (workspace root) via commons/load-env.js
+;(() => { const p = require('path'); let d = __dirname; for (let i = 0; i < 10; i++) { try { require(p.join(d, 'commons', 'load-env.js')).loadSharedEnv(); return; } catch { d = p.dirname(d); } } })();
 require('dotenv').config();
 
 let db = null;
