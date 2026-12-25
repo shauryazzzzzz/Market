@@ -816,6 +816,51 @@ app.get('/api/kite/ohlc',            kiteGuard, (req, res) => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
+// SECTION 5b — Real portfolio via the free `kite` CLI (mobile-login session,
+// no Kite Connect subscription). Read-only: holdings + LTP only, nothing that
+// can place an order. See commons/kite-cli.js.
+// ─────────────────────────────────────────────────────────────────────────────
+const kiteCli = require('../../commons/kite-cli');
+
+function shapeHolding(h) {
+  const qty = h.quantity || 0;
+  const avgPrice = h.average_price || 0;
+  const livePrice = h.last_price || 0;
+  const investedValue = qty * avgPrice;
+  const currentValue = qty * livePrice;
+  return {
+    symbol: h.tradingsymbol,
+    exchange: h.exchange,
+    qty,
+    avgPrice,
+    livePrice,
+    pnl: h.pnl ?? (currentValue - investedValue),
+    investedValue,
+    currentValue,
+    returnPct: avgPrice ? ((livePrice - avgPrice) / avgPrice) * 100 : null,
+  };
+}
+
+app.get('/api/portfolio', async (req, res) => {
+  try {
+    const holdings = await kiteCli.getHoldings();
+    res.json({ data: holdings.map(shapeHolding), isLive: true, source: 'kite', asOf: Date.now() });
+  } catch (e) {
+    res.json({ data: [], isLive: false, source: 'kite', error: e.message, warning: `Could not reach your Zerodha account (${e.code || 'ERROR'}): ${e.message}` });
+  }
+});
+
+app.get('/api/kite-live/ltp', async (req, res) => {
+  const syms = (req.query.symbols || '').split(',').filter(Boolean);
+  try {
+    const data = await kiteCli.getLtp(syms);
+    res.json({ data, isLive: true, source: 'kite', asOf: Date.now() });
+  } catch (e) {
+    res.json({ data: {}, isLive: false, source: 'kite', error: e.message });
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
 // SECTION 6 — Macro enrichment (public data)
 // ─────────────────────────────────────────────────────────────────────────────
 // ── Macro enrichment — Yahoo Finance (NSE blocks server-side requests) ────────
